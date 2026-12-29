@@ -1,0 +1,23 @@
+name: City Build
+on:
+  workflow_dispatch:
+    inputs:
+      area:
+        type: choice
+        options:
+          - peshawar_saddar
+          - islamabad_bluearea
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo snap install blender --classic
+      - run: blender --background --python-exit-code 1 --python city.py
+        env:
+          AREA: ${{ inputs.area }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.area }}
+          path: output/

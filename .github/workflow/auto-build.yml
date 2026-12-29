@@ -1,0 +1,33 @@
+name: Auto City Build
+
+on:
+  push:
+    paths:
+      - "**.py"
+      - ".github/workflows/auto-build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: city-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        area: [peshawar_saddar, islamabad_bluearea]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: sudo snap install blender --classic
+      - name: Build map
+        run: blender --background --python-exit-code 1 --python city.py
+        env:
+          AREA: ${{ matrix.area }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.area }}
+          path: output/
